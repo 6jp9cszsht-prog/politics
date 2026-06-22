@@ -1,0 +1,49 @@
+# Codemagic CI — Capacitor iOS を Mac なしでビルド→署名→TestFlight へ。
+#
+# 先に Codemagic の Web UI で:
+#   1) この GitHub リポジトリを接続。
+#   2) Teams > Integrations > App Store Connect に、App Store Connect で作った
+#      API キー(.p8) を登録し、名前を付ける（下の <ASC_KEY> をその名前に）。
+#   3) Apple Developer / App Store Connect で Bundle ID(jp.zaruho.app) の App を作成。
+#
+# 公式の最新手順（フィールド名はここで照合）:
+#   https://docs.codemagic.io/yaml-quick-start/building-a-capacitor-app/
+
+workflows:
+  ios:
+    name: Zaruho iOS
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    integrations:
+      app_store_connect: <ASC_KEY>          # ← 登録した App Store Connect API キーの名前
+    environment:
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: jp.zaruho.app    # ← capacitor.config.json の appId と一致させる
+      node: 20
+      xcode: latest                          # 2026/4/28 以降は Xcode 26 必須 → latest でOK
+      cocoapods: default
+    scripts:
+      - name: Install npm deps
+        script: npm install
+      - name: Ensure web assets
+        script: test -f www/index.html || (echo "Missing www/index.html (ゲーム本体)"; exit 1)
+      - name: Add + sync iOS platform
+        script: |
+          npx cap add ios || true
+          npx cap sync ios
+      - name: CocoaPods
+        script: |
+          cd ios/App && pod install
+      - name: Use managed signing profiles
+        script: xcode-project use-profiles
+      - name: Build IPA
+        script: |
+          xcode-project build-ipa --project "ios/App/App.xcodeproj" --scheme "App"
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true

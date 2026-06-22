@@ -1,0 +1,20 @@
+{
+  "appId": "jp.zaruho.app",
+  "appName": "ザル法",
+  "webDir": "www",
+  "ios": {
+    "backgroundColor": "#ECE7D7",
+    "contentInset": "never"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 600,
+      "backgroundColor": "#ECE7D7",
+      "showSpinner": false
+    },
+    "StatusBar": {
+      "style": "DARK",
+      "backgroundColor": "#ECE7D7"
+    }
+  }
+}
