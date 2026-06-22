@@ -32,6 +32,16 @@ workflows:
         script: |
           npx cap add ios || true
           npx cap sync ios
+      - name: Generate app icon + splash
+        script: |
+          # assets/ の icon.png(1024) と splash.png(2732) から
+          # iOS の AppIcon / Splash を自動生成して xcassets に書き込む
+          npx capacitor-assets generate --ios
+      - name: Set build number
+        script: |
+          # App Store Connect は毎回ユニークな build 番号を要求するため CI 番号を採用
+          cd ios/App
+          agvtool new-version -all $(($BUILD_NUMBER + 1))
       - name: CocoaPods
         script: |
           cd ios/App && pod install

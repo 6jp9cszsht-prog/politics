@@ -5,7 +5,8 @@
   "description": "ザル法 — satirical civics card game (iOS via Capacitor)",
   "scripts": {
     "cap:add": "cap add ios",
-    "cap:sync": "cap sync ios"
+    "cap:sync": "cap sync ios",
+    "assets": "capacitor-assets generate --ios"
   },
   "dependencies": {
     "@capacitor/core": "^7.0.0",
@@ -16,6 +17,7 @@
     "@capacitor/splash-screen": "^7.0.0"
   },
   "devDependencies": {
-    "@capacitor/cli": "^7.0.0"
+    "@capacitor/cli": "^7.0.0",
+    "@capacitor/assets": "^3.0.5"
   }
 }
